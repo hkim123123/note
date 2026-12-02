@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 노트 아카이브 — 스택 · 노트북 · 노트</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --ev-green: #00a82d;
+      --ev-green-hover: #008f26;
+      --ev-sidebar: #f7f7f8;
+      --ev-list: #fbfbfc;
+      --ev-border: #e6e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      color: #1f2328;
+      background-color: #ffffff;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9ca3af;
+    }
+
+    /* Editor rich text typography */
+    .note-editor {
+      outline: none;
+      line-height: 1.75;
+      font-size: 15px;
+      color: #26292e;
+      word-break: break-word;
+    }
+    .note-editor:empty::before {
+      content: attr(data-placeholder);
+      color: #9ca3af;
+      pointer-events: none;
+      display: block;
+    }
+    .note-editor h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 1.1rem 0 0.5rem;
+      line-height: 1.35;
+      color: #111827;
+    }
+    .note-editor h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 1rem 0 0.45rem;
+      line-height: 1.4;
+      color: #1f2937;
+    }
+    .note-editor h3 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 0.85rem 0 0.35rem;
+      line-height: 1.45;
+      color: #374151;
+    }
+    .note-editor p {
+      margin: 0.35rem 0;
+    }
+    .note-editor ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin: 0.4rem 0;
+    }
+    .note-editor ul ul {
+      list-style-type: circle;
+      margin: 0.2rem 0;
+    }
+    .note-editor ul ul ul {
+      list-style-type: square;
+    }
+    .note-editor ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin: 0.4rem 0;
+    }
+    .note-editor li {
+      margin: 0.22rem 0;
+    }
+    .note-editor blockquote {
+      border-left: 3px solid #00a82d;
+      background: #f4fbf6;
+      padding: 0.6rem 0.9rem;
+      margin: 0.75rem 0;
+      border-radius: 0 6px 6px 0;
+      color: #374151;
+    }
+    .note-editor pre {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.875rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+      color: #111827;
+    }
+    .note-editor hr {
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      margin: 1.1rem 0;
+    }
+    .note-editor a {
+      color: #008f26;
+      text-decoration: underline;
+    }
+    .note-editor .checklist-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin: 0.3rem 0;
+    }
+    .note-editor .checklist-row input[type="checkbox"] {
+      margin-top: 0.32rem;
+      width: 15px;
+      height: 15px;
+      accent-color: #00a82d;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .note-editor .checklist-row.checked .checklist-text {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+    .note-editor mark {
+      background-color: #fef08a;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* Line clamp */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Focus mode hides sidebar and list on desktop */
+    .focus-mode #sidebar-pane,
+    .focus-mode #list-pane {
+      display: none !important;
+    }
+
+    /* Toolbar button active/hover */
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 6px;
+      border-radius: 6px;
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .tb-btn:hover {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+    .tb-btn:active {
+      background-color: #e5e7eb;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col bg-white select-none">
+
+  <!-- Main 3-Pane App Shell -->
+  <div id="app-shell" class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- PANE 1: LEFT SIDEBAR (Evernote-style Navigation + Stacks > Notebooks) -->
+    <aside id="sidebar-pane" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-[#f7f7f8] border-r border-[#e6e7eb] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <!-- Brand + Mobile Close -->
+      <div class="px-4 pt-3.5 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-[#00a82d] flex items-center justify-center text-white shrink-0 shadow-sm">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+          </div>
+          <span class="font-bold text-[15px] tracking-tight text-gray-900 truncate">내 노트 아카이브</span>
+        </div>
+        <button id="btn-close-sidebar" type="button" class="lg:hidden p-1.5 rounded-md text-gray-500 hover:bg-gray-200/70" aria-label="사이드바 닫기">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Global Search -->
+      <div class="px-3.5 py-2">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="global-search" type="text" placeholder="제목, 내용, 태그 검색" class="w-full pl-9 pr-8 py-1.5 text-sm bg-[#eceef1] hover:bg-[#e5e7eb] focus:bg-white border border-transparent focus:border-[#00a82d] rounded-full outline-none transition-colors text-gray-800 placeholder-gray-500" />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600" aria-label="검색어 지우기">
+            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary "+ 새 노트" Button -->
+      <div class="px-3.5 pb-3">
+        <button id="btn-new-note" type="button" class="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-full bg-[#00a82d] hover:bg-[#008f26] active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all">
+          <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+          <span>새 노트</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Navigation & Stack/Notebook Tree -->
+      <nav class="flex-1 overflow-y-auto px-2.5 pb-4 space-y-4">
+        <!-- Core Views -->
+        <div class="space-y-0.5">
+          <button type="button" data-nav-view="all" class="nav-item w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm text-gray-700 hover:bg-gray-200/70 transition-colors">
+            <span class="flex items-center gap-2.5 truncate">
+              <i data-lucide="file-text" class="w-4 h-4 text-gray-500 shrink-0"></i>
+              <span class="truncate">모든 노트</span>
+            </span>
+            <span id="count-all" class="text-xs text-gray-400 font-medium">0</span>
+          </button>
+          <button type="button" data-nav-view="pinned" class="nav-item w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm text-gray-700 hover:bg-gray-200/70 transition-colors">
+            <span class="flex items-center gap-2.5 truncate">
+              <i data-lucide="star" class="w-4 h-4 text-amber-500 shrink-0"></i>
+              <span class="truncate">바로가기</span>
+            </span>
+            <span id="count-pinned" class="text-xs text-gray-400 font-medium">0</span>
+          </button>
+          <button type="button" data-nav-view="trash" class="nav-item w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm text-gray-700 hover:bg-gray-200/70 transition-colors">
+            <span class="flex items-center gap-2.5 truncate">
+              <i data-lucide="trash-2" class="w-4 h-4 text-gray-500 shrink-0"></i>
+              <span class="truncate">휴지통</span>
+            </span>
+            <span id="count-trash" class="text-xs text-gray-400 font-medium">0</span>
+          </button>
+        </div>
+
+        <!-- Stacks & Notebooks Section -->
+        <div>
+          <div class="px-2 pb-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">스택 · 노트북</span>
+            <div class="flex items-center gap-1">
+              <button id="btn-add-stack" type="button" title="새 스택 만들기" class="px-1.5 py-0.5 rounded text-[11px] font-medium text-gray-500 hover:bg-gray-200/80 hover:text-gray-900 flex items-center gap-0.5 transition-colors">
+                <i data-lucide="layers" class="w-3 h-3"></i>
+                <span>+스택</span>
+              </button>
+              <button id="btn-add-notebook" type="button" title="새 노트북 만들기" class="px-1.5 py-0.5 rounded text-[11px] font-medium text-gray-500 hover:bg-gray-200/80 hover:text-gray-900 flex items-center gap-0.5 transition-colors">
+                <i data-lucide="book" class="w-3 h-3"></i>
+                <span>+노트북</span>
+              </button>
+            </div>
+          </div>
+          <div id="hierarchy-tree" class="space-y-1">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Tags Section -->
+        <div>
+          <button id="btn-toggle-tags" type="button" class="w-full px-2 pb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-gray-400 hover:text-gray-600">
+            <span class="flex items-center gap-1">
+              <i id="tags-chevron" data-lucide="chevron-right" class="w-3.5 h-3.5 transition-transform"></i>
+              <span>태그</span>
+            </span>
+            <span id="count-tags" class="text-[11px] font-normal">0</span>
+          </button>
+          <div id="tags-list" class="hidden px-1.5 flex flex-wrap gap-1.5 pt-1">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </nav>
+
+      <!-- Bottom Utility Footer (Google Drive Sync + JSON Backup / Restore) -->
+      <div class="border-t border-[#e6e7eb] px-3 py-2.5 bg-[#f3f4f6]/70 space-y-2">
+        <button id="btn-open-gdrive" type="button" title="구글 드라이브 JSON 자동 동기화 설정" class="w-full flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg text-xs font-medium text-gray-800 bg-white border border-gray-200 hover:bg-emerald-50/60 hover:border-[#00a82d]/50 transition-colors">
+          <span class="flex items-center gap-1.5 min-w-0">
+            <i data-lucide="cloud" class="w-3.5 h-3.5 text-[#00a82d] shrink-0"></i>
+            <span class="truncate">구글 드라이브 동기화</span>
+          </span>
+          <span class="flex items-center gap-1 shrink-0">
+            <span id="gdrive-status-dot" class="w-2 h-2 rounded-full bg-gray-300"></span>
+            <span id="gdrive-status-short" class="text-[10px] text-gray-400">미연결</span>
+          </span>
+        </button>
+        <div class="flex items-center justify-between gap-1.5">
+          <button id="btn-export-json" type="button" title="모든 스택·노트북·노트를 JSON 파일로 백업" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-gray-500"></i>
+            <span>백업 저장</span>
+          </button>
+          <button id="btn-import-json" type="button" title="백업된 JSON 파일 불러오기" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-colors">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-gray-500"></i>
+            <span>불러오기</span>
+          </button>
+          <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <p id="gdrive-last-sync-hint" class="text-[10px] text-gray-400 text-center truncate">브라우저 자동 저장 · 드라이브 백업 가능</p>
+      </div>
+    </aside>
+
+    <!-- PANE 2: MIDDLE NOTE LIST -->
+    <section id="list-pane" class="w-full md:w-80 lg:w-[300px] xl:w-[320px] bg-[#fbfbfc] border-r border-[#e6e7eb] flex flex-col shrink-0">
+      <!-- List Header -->
+      <div class="px-4 pt-3.5 pb-2.5 border-b border-[#e6e7eb] bg-white">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="btn-open-sidebar" type="button" class="lg:hidden p-1.5 -ml-1.5 rounded-md text-gray-600 hover:bg-gray-100" aria-label="메뉴 열기">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <h1 id="list-title" class="text-[17px] font-bold text-gray-900 truncate">모든 노트</h1>
+            <span id="list-count" class="text-xs font-medium text-gray-400 shrink-0">0</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-filter-pinned" type="button" title="즐겨찾기 노트만 보기" class="p-1.5 rounded-md text-gray-400 hover:text-amber-500 hover:bg-gray-100 transition-colors">
+              <i data-lucide="star" class="w-4 h-4"></i>
+            </button>
+            <div class="relative">
+              <select id="sort-select" aria-label="정렬 기준" class="text-xs text-gray-600 bg-gray-100 hover:bg-gray-200/70 rounded-md pl-2 pr-6 py-1 outline-none cursor-pointer appearance-none">
+                <option value="updatedAt">수정일순</option>
+                <option value="createdAt">작성일순</option>
+                <option value="title">제목순</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-3 h-3 text-gray-500 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+          </div>
+        </div>
+        <!-- Trash Banner (only shown in trash view) -->
+        <div id="trash-actions-bar" class="hidden mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between">
+          <span class="text-xs text-gray-500">삭제된 노트를 복원하거나 영구 삭제할 수 있습니다.</span>
+          <button id="btn-empty-trash" type="button" class="text-xs font-medium text-red-600 hover:text-red-700 hover:underline shrink-0 ml-2">비우기</button>
+        </div>
+      </div>
+
+      <!-- Note Cards Scroll Area -->
+      <div id="note-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-2">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- PANE 3: RIGHT EDITOR AREA -->
+    <main id="editor-pane" class="hidden md:flex flex-1 flex-col bg-white min-w-0">
+      <!-- Empty State when no note selected -->
+      <div id="editor-empty-state" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 mb-4">
+          <i data-lucide="file-pen-line" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-base font-semibold text-gray-800 mb-1">선택된 노트가 없습니다</h2>
+        <p class="text-sm text-gray-500 mb-4 max-w-xs">왼쪽 목록에서 노트를 선택하거나 새로운 노트를 작성해 보세요.</p>
+        <button id="btn-empty-new-note" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00a82d] hover:bg-[#008f26] text-white text-sm font-medium transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>새 노트 작성</span>
+        </button>
+      </div>
+
+      <!-- Active Note Editor Container -->
+      <div id="editor-active-state" class="flex-1 flex flex-col min-h-0">
+        <!-- Top Editor Header (Breadcrumb + Focus Toggle + Actions) -->
+        <header class="px-4 sm:px-6 py-2.5 border-b border-[#e6e7eb] flex items-center justify-between gap-2 bg-white shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <!-- Mobile Back to List -->
+            <button id="btn-mobile-back" type="button" class="md:hidden p-1.5 -ml-1.5 rounded-md text-gray-600 hover:bg-gray-100" aria-label="목록으로 돌아가기">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <!-- Focus / Expand Toggle (Desktop) -->
+            <button id="btn-toggle-focus" type="button" title="집중 모드 (전체 화면 편집)" class="hidden md:inline-flex p-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+              <i id="focus-icon" data-lucide="maximize-2" class="w-4 h-4"></i>
+            </button>
+            <div class="h-4 w-px bg-gray-200 hidden md:block"></div>
+            <!-- Hierarchy Breadcrumb + Move Notebook Selector -->
+            <div class="flex items-center gap-1.5 text-xs text-gray-500 min-w-0">
+              <span id="editor-breadcrumb-stack" class="hidden sm:inline-flex items-center gap-1 text-gray-400 truncate max-w-[120px]"></span>
+              <span id="editor-breadcrumb-sep" class="hidden sm:inline text-gray-300">&gt;</span>
+              <select id="editor-notebook-select" aria-label="노트북 이동" class="text-xs font-medium text-gray-700 bg-gray-100/80 hover:bg-gray-200/70 rounded-md px-2 py-1 outline-none cursor-pointer max-w-[160px] truncate">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <span id="save-status" class="hidden sm:inline-flex items-center gap-1 text-[11px] text-gray-400 mr-1">
+              <i data-lucide="check" class="w-3 h-3 text-[#00a82d]"></i>
+              <span>저장됨</span>
+            </span>
+            <button id="btn-pin-note" type="button" title="바로가기(즐겨찾기) 추가/해제" class="p-1.5 rounded-md text-gray-400 hover:text-amber-500 hover:bg-gray-100 transition-colors">
+              <i data-lucide="star" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-export-md" type="button" title="현재 노트 마크다운(.md)으로 저장" class="p-1.5 rounded-md text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-copy-note" type="button" title="노트 내용 복사" class="p-1.5 rounded-md text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-restore-note" type="button" title="노트 복원" class="hidden px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors">
+              복원
+            </button>
+            <button id="btn-delete-note" type="button" title="휴지통으로 이동" class="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- Rich Formatting Toolbar -->
+        <div id="editor-toolbar" class="px-4 sm:px-6 py-1.5 border-b border-[#f0f1f4] bg-[#fafafa] flex items-center gap-0.5 overflow-x-auto shrink-0">
+          <button type="button" class="tb-btn" data-cmd="formatBlock" data-val="H1" title="제목 1">H1</button>
+          <button type="button" class="tb-btn" data-cmd="formatBlock" data-val="H2" title="제목 2">H2</button>
+          <button type="button" class="tb-btn" data-cmd="formatBlock" data-val="H3" title="제목 3">H3</button>
+          <button type="button" class="tb-btn" data-cmd="formatBlock" data-val="P" title="본문">본문</button>
+          <div class="w-px h-4 bg-gray-200 mx-1 shrink-0"></div>
+          <button type="button" class="tb-btn font-bold" data-cmd="bold" title="굵게 (Ctrl+B)">B</button>
+          <button type="button" class="tb-btn italic" data-cmd="italic" title="기울임 (Ctrl+I)">I</button>
+          <button type="button" class="tb-btn underline" data-cmd="underline" title="밑줄 (Ctrl+U)">U</button>
+          <button type="button" class="tb-btn line-through" data-cmd="strikeThrough" title="취소선">S</button>
+          <button type="button" class="tb-btn" data-action="highlight" title="형광펜 강조">
+            <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="w-px h-4 bg-gray-200 mx-1 shrink-0"></div>
+          <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="글머리 기호 목록">
+            <i data-lucide="list" class="w-4 h-4"></i>
+          </button>
+          <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="번호 매기기 목록">
+            <i data-lucide="list-ordered" class="w-4 h-4"></i>
+          </button>
+          <button type="button" class="tb-btn" data-action="checklist" title="체크리스트 추가">
+            <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="w-px h-4 bg-gray-200 mx-1 shrink-0"></div>
+          <button type="button" class="tb-btn" data-cmd="formatBlock" data-val="BLOCKQUOTE" title="인용구">
+            <i data-lucide="quote" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="button" class="tb-btn" data-cmd="formatBlock" data-val="PRE" title="코드 블록">
+            <i data-lucide="code" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="button" class="tb-btn" data-cmd="insertHorizontalRule" title="구분선">
+            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="button" class="tb-btn" data-action="link" title="링크 삽입">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Scrollable Document Body -->
+        <div class="flex-1 overflow-y-auto px-5 sm:px-10 md:px-12 py-6 select-text">
+          <div class="max-w-3xl mx-auto">
+            <!-- Metadata Timestamp -->
+            <div class="flex items-center justify-between text-xs text-gray-400 mb-4">
+              <span id="editor-modified-date">수정됨</span>
+              <span id="editor-char-count">0자</span>
+            </div>
+
+            <!-- Trashed Notice -->
+            <div id="editor-trash-notice" class="hidden mb-4 px-3.5 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
+              <span>이 노트는 휴지통에 있습니다. 편집하려면 먼저 복원해 주세요.</span>
+              <button id="btn-notice-restore" type="button" class="font-semibold underline ml-2 shrink-0">지금 복원</button>
+            </div>
+
+            <!-- Note Title -->
+            <input id="editor-title" type="text" placeholder="제목 없음" class="w-full text-2xl sm:text-[28px] font-bold text-gray-900 placeholder-gray-300 outline-none bg-transparent mb-4 leading-snug" />
+
+            <!-- Rich Content Editable Body -->
+            <div id="editor-body" contenteditable="true" data-placeholder="여기에 자유롭게 글을 작성해 보세요. (Tab으로 목록 들여쓰기 가능)" class="note-editor min-h-[360px] pb-20"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Tag Bar (Evernote-style) -->
+        <footer class="px-4 sm:px-6 py-2 border-t border-[#e6e7eb] bg-white flex items-center gap-2 flex-wrap shrink-0">
+          <i data-lucide="tag" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
+          <div id="editor-tags-container" class="flex items-center gap-1.5 flex-wrap">
+            <!-- Rendered dynamically -->
+          </div>
+          <input id="editor-tag-input" type="text" placeholder="태그 추가 (Enter)" class="text-xs text-gray-700 placeholder-gray-400 outline-none bg-transparent py-1 min-w-[110px] flex-1" />
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- In-Page Modal Dialog -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold text-gray-900">제목</h3>
+        <button id="modal-close" type="button" class="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="modal-form" class="p-5 space-y-4">
+        <div id="modal-body" class="space-y-3 text-sm text-gray-700"></div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="modal-cancel" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">취소</button>
+          <button id="modal-confirm" type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#00a82d] hover:bg-[#008f26] transition-colors">확인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google Drive Sync Modal -->
+  <div id="gdrive-modal-overlay" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-50 text-[#00a82d] flex items-center justify-center">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-bold text-gray-900">구글 드라이브 JSON 동기화</h3>
+        </div>
+        <button id="btn-close-gdrive-modal" type="button" class="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100" aria-label="닫기">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto text-sm">
+        <!-- Connection Status Card -->
+        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-gray-500">연결 상태</span>
+            <span id="gdrive-modal-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-200 text-gray-600">
+              <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+              <span>미연결</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-500">마지막 동기화</span>
+            <span id="gdrive-modal-last-sync" class="font-medium text-gray-700">기록 없음</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-500">저장 파일명</span>
+            <span class="font-mono text-[11px] text-gray-600">my-notes-archive-backup.json</span>
+          </div>
+        </div>
+
+        <!-- Inline Feedback Banner -->
+        <div id="gdrive-feedback" class="hidden px-3 py-2.5 rounded-lg text-xs leading-relaxed"></div>
+
+        <!-- Client ID Input -->
+        <div class="space-y-1.5">
+          <label for="gdrive-client-id" class="block text-xs font-semibold text-gray-700">Google OAuth Client ID</label>
+          <div class="flex gap-1.5">
+            <input id="gdrive-client-id" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:border-[#00a82d] font-mono" />
+            <button id="btn-save-gdrive-config" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors shrink-0">저장</button>
+          </div>
+          <details class="text-xs text-gray-500 pt-1">
+            <summary class="cursor-pointer font-medium text-[#008f26] hover:underline select-none">Client ID 발급 방법 보기 (최초 1회)</summary>
+            <ol class="mt-2 pl-4 list-decimal space-y-1 text-[11px] leading-relaxed text-gray-600 bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100">
+              <li>Google Cloud Console에서 새 프로젝트를 만들고 <strong>Google Drive API</strong>를 사용 설정합니다.</li>
+              <li><strong>API 및 서비스 &gt; OAuth 동의 화면</strong>에서 외부(테스트)로 설정하고 본인 구글 계정을 테스트 사용자로 추가합니다.</li>
+              <li><strong>사용자 인증 정보 &gt; OAuth 클라이언트 ID 만들기(웹 애플리케이션)</strong>를 선택하고, 승인된 자바스크립트 원본에 이 사이트의 주소(예: <code class="bg-white px-1 rounded">https://내사이트.pages.dev</code>)를 등록합니다.</li>
+              <li>발급된 클라이언트 ID를 위 입력칸에 붙여넣고 저장하세요.</li>
+            </ol>
+          </details>
+        </div>
+
+        <!-- Sync Frequency -->
+        <div class="space-y-1.5">
+          <label for="gdrive-sync-mode" class="block text-xs font-semibold text-gray-700">자동 동기화 주기</label>
+          <select id="gdrive-sync-mode" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white outline-none focus:border-[#00a82d]">
+            <option value="daily">하루 1회 자동 백업 (24시간 경과 시)</option>
+            <option value="onSave">글 수정 시마다 자동 백업 (3초 후)</option>
+            <option value="manual">수동 백업만 사용</option>
+          </select>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2 pt-1">
+          <div class="flex gap-2">
+            <button id="btn-gdrive-connect" type="button" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold text-white bg-[#00a82d] hover:bg-[#008f26] transition-colors">
+              <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+              <span>Google 계정 연결</span>
+            </button>
+            <button id="btn-gdrive-disconnect" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors">
+              연결 해제
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-gdrive-upload" type="button" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-colors">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-[#00a82d]"></i>
+              <span>지금 드라이브에 백업</span>
+            </button>
+            <button id="btn-gdrive-download" type="button" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-colors">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5 text-blue-600"></i>
+              <span>드라이브에서 불러오기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-900 text-white text-xs font-medium shadow-lg transition-all">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#00d138]"></i>
+    <span id="toast-message">저장되었습니다</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'personal_evernote_archive_v1';
+      const GDRIVE_CONFIG_KEY = 'personal_evernote_gdrive_cfg_v1';
+      const GDRIVE_BACKUP_FILENAME = 'my-notes-archive-backup.json';
+      const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+      let gdriveConfig = {
+        clientId: '',
+        syncMode: 'daily', // 'daily' | 'onSave' | 'manual'
+        lastSyncedAt: null,
+        fileId: null
+      };
+      let gdriveAccessToken = null;
+      let gdriveTokenExpiresAt = 0;
+      let gdriveSyncTimer = null;
+      let gdriveBusy = false;
+
+      // Initial realistic Korean sample dataset demonstrating Stack > Notebook > Note
+      const DEFAULT_DATA = {
+        stacks: [
+          { id: 'stk_study', name: '학습 및 연구', collapsed: false },
+          { id: 'stk_work', name: '개인 프로젝트', collapsed: false },
+          { id: 'stk_life', name: '일상 및 기록', collapsed: false }
+        ],
+        notebooks: [
+          { id: 'nb_lecture', stackId: 'stk_study', name: '강의 정리' },
+          { id: 'nb_reading', stackId: 'stk_study', name: '독서 노트' },
+          { id: 'nb_ideas', stackId: 'stk_work', name: '아이디어 보관함' },
+          { id: 'nb_tasks', stackId: 'stk_work', name: '진행 기록' },
+          { id: 'nb_memo', stackId: 'stk_life', name: '자유 메모장' },
+          { id: 'nb_inbox', stackId: null, name: '기본 노트북' }
+        ],
+        notes: [
+          {
+            id: 'note_welcome',
+            notebookId: 'nb_lecture',
+            title: '스택 · 노트북 · 노트 활용 가이드',
+            content:
+              '<h2>계층 구조로 깔끔하게 정리하기</h2>' +
+              '<p>에버노트처럼 <strong>스택(상위 묶음) &gt; 노트북(폴더) &gt; 노트(개별 문서)</strong> 3단계로 모든 글을 체계적으로 보관할 수 있습니다.</p>' +
+              '<ul>' +
+              '<li><strong>스택 (Stack):</strong> 큰 주제별로 노트북을 묶어 관리합니다. (예: 학습 및 연구, 개인 프로젝트)</li>' +
+              '<li><strong>노트북 (Notebook):</strong> 실제 문서들이 담기는 폴더 역할을 합니다.<ul>' +
+              '<li>왼쪽 사이드바에서 노트북 옆 설정 버튼으로 이름 변경, 스택 이동, 삭제가 가능합니다.</li>' +
+              '<li>스택에 속하지 않은 독립 노트북도 자유롭게 만들 수 있습니다.</li>' +
+              '</ul></li>' +
+              '<li><strong>노트 (Note):</strong> 제목, 서식, 체크리스트, 태그를 넣어 작성하며 입력 즉시 브라우저에 자동 저장됩니다.</li>' +
+              '</ul>' +
+              '<blockquote>다른 기기에서도 이어서 읽고 싶을 때는 왼쪽 하단의 <strong>백업 저장(JSON)</strong>으로 파일을 내보낸 뒤, 다른 브라우저에서 <strong>불러오기</strong>를 누르면 그대로 복원됩니다.</blockquote>' +
+              '<h3>빠른 시작 체크리스트</h3>' +
+              '<div class="checklist-row"><input type="checkbox" checked /><span class="checklist-text">왼쪽 상단 [+ 새 노트] 버튼으로 첫 글 작성해 보기</span></div>' +
+              '<div class="checklist-row"><input type="checkbox" /><span class="checklist-text">나만의 스택과 노트북 구조 만들어 보기</span></div>' +
+              '<div class="checklist-row"><input type="checkbox" /><span class="checklist-text">우측 상단 집중 모드(전체 화면)로 글쓰기에 몰입하기</span></div>',
+            tags: ['가이드', '정리법'],
+            pinned: true,
+            trashed: false,
+            createdAt: '2026-12-01T09:00:00.000Z',
+            updatedAt: '2026-12-02T01:30:00.000Z'
+          },
+          {
+            id: 'note_reading_1',
+            notebookId: 'nb_reading',
+            title: '세컨드 브레인 — 지식 관리의 4단계 (CODE)',
+            content:
+              '<h3>핵심 요약</h3>' +
+              '<p>정보를 단순히 수집하는 데 그치지 않고, 필요할 때 바로 꺼내 쓸 수 있는 개인 지식 체계를 만드는 방법입니다.</p>' +
+              '<ul>' +
+              '<li><strong>Capture (수집):</strong> 울림을 주는 문장과 아이디어를 즉시 기록한다.</li>' +
+              '<li><strong>Organize (정리):</strong> 주제보다 <em>실행 가능성</em> 기준으로 폴더(노트북)를 나눈다.</li>' +
+              '<li><strong>Distill (추출):</strong> 나중에 다시 읽을 때 10초 만에 파악되도록 핵심 문장에 <mark>하이라이트</mark>와 굵게 표시를 남긴다.</li>' +
+              '<li><strong>Express (표현):</strong> 정리한 노트를 바탕으로 새로운 글이나 결과물을 만든다.</li>' +
+              '</ul>' +
+              '<blockquote>기록의 목적은 저장이 아니라, 미래의 내가 다시 꺼내 쓰는 것이다.</blockquote>',
+            tags: ['독서', '생산성', '지식관리'],
+            pinned: true,
+            trashed: false,
+            createdAt: '2026-11-28T14:20:00.000Z',
+            updatedAt: '2026-12-01T13:15:00.000Z'
+          },
+          {
+            id: 'note_idea_1',
+            notebookId: 'nb_ideas',
+            title: '개인 아카이브 운영 원칙 메모',
+            content:
+              '<p>개인용으로 오래 쓰기 위해 정해둔 나만의 기록 규칙입니다.</p>' +
+              '<ol>' +
+              '<li>노트 제목은 <strong>핵심 키워드</strong>가 앞에 오도록 작성한다.</li>' +
+              '<li>스택은 5개 이내로 유지해 한눈에 보이게 한다.</li>' +
+              '<li>한 달에 한 번 JSON 백업 파일을 클라우드 드라이브에 보관한다.</li>' +
+              '</ol>',
+            tags: ['원칙', '아이디어'],
+            pinned: false,
+            trashed: false,
+            createdAt: '2026-11-25T10:10:00.000Z',
+            updatedAt: '2026-11-30T08:40:00.000Z'
+          },
+          {
+            id: 'note_memo_1',
+            notebookId: 'nb_memo',
+            title: '주말에 읽어볼 아티클 & 할 일',
+            content:
+              '<div class="checklist-row"><input type="checkbox" /><span class="checklist-text">지난달 정리한 강의 노트 다시 복습하기</span></div>' +
+              '<div class="checklist-row"><input type="checkbox" checked /><span class="checklist-text">노트북 구조(스택별 폴더) 초안 잡기</span></div>' +
+              '<div class="checklist-row"><input type="checkbox" /><span class="checklist-text">자주 쓰는 태그 5개 정해서 통일하기</span></div>',
+            tags: ['일상', '체크리스트'],
+            pinned: false,
+            trashed: false,
+            createdAt: '2026-11-29T06:00:00.000Z',
+            updatedAt: '2026-11-29T11:25:00.000Z'
+          }
+        ]
+      };
+
+      // Application State
+      let state = {
+        stacks: [],
+        notebooks: [],
+        notes: [],
+        view: { type: 'all', id: null }, // 'all' | 'pinned' | 'stack' | 'notebook' | 'tag' | 'trash'
+        selectedNoteId: null,
+        searchQuery: '',
+        sortBy: 'updatedAt',
+        pinnedOnly: false,
+        focusMode: false,
+        tagsExpanded: false,
+        sidebarOpen: false
+      };
+
+      let saveTimer = null;
+      let toastTimer = null;
+      let modalSubmitHandler = null;
+
+      // Safe localStorage helpers
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.stacks) && Array.isArray(parsed.notebooks) && Array.isArray(parsed.notes)) {
+              state.stacks = parsed.stacks;
+              state.notebooks = parsed.notebooks;
+              state.notes = parsed.notes;
+              return;
+            }
+          }
+        } catch (e) {
+          // Fallback to default data if storage unavailable
+        }
+        state.stacks = JSON.parse(JSON.stringify(DEFAULT_DATA.stacks));
+        state.notebooks = JSON.parse(JSON.stringify(DEFAULT_DATA.notebooks));
+        state.notes = JSON.parse(JSON.stringify(DEFAULT_DATA.notes));
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              stacks: state.stacks,
+              notebooks: state.notebooks,
+              notes: state.notes
+            })
+          );
+        } catch (e) {
+          // Ignore quota or sandboxed storage errors gracefully
+        }
+        maybeTriggerAutoDriveSync();
+      }
+
+      function generateId(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function stripHtml(html) {
+        const spaced = String(html || '').replace(/<\/(p|div|li|h[1-6]|blockquote|pre)>|<br\s*\/?>/gi, ' ');
+        const tmp = document.createElement('div');
+        tmp.innerHTML = spaced;
+        return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function formatKoreanDate(isoStr, includeTime) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return '';
+        const y = d.getFullYear();
+        const m = d.getMonth() + 1;
+        const day = d.getDate();
+        if (!includeTime) {
+          return `${y}년 ${m}월 ${day}일`;
+        }
+        const h = d.getHours();
+        const min = String(d.getMinutes()).padStart(2, '0');
+        const ampm = h >= 12 ? '오후' : '오전';
+        const h12 = h % 12 || 12;
+        return `${y}년 ${m}월 ${day}일 ${ampm} ${h12}:${min}`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const text = document.getElementById('toast-message');
+        text.textContent = msg;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }, 2400);
+      }
+
+      function getNotebookById(id) {
+        return state.notebooks.find((n) => n.id === id) || null;
+      }
+
+      function getStackById(id) {
+        return state.stacks.find((s) => s.id === id) || null;
+      }
+
+      function getSelectedNote() {
+        return state.notes.find((n) => n.id === state.selectedNoteId) || null;
+      }
+
+      // Compute filtered and sorted notes for the middle pane
+      function getFilteredNotes() {
+        const q = state.searchQuery.trim().toLowerCase();
+        let list = state.notes.filter((note) => {
+          if (state.view.type === 'trash') {
+            if (!note.trashed) return false;
+          } else {
+            if (note.trashed) return false;
+            if (state.view.type === 'pinned' && !note.pinned) return false;
+            if (state.view.type === 'notebook' && note.notebookId !== state.view.id) return false;
+            if (state.view.type === 'stack') {
+              const nb = getNotebookById(note.notebookId);
+              if (!nb || nb.stackId !== state.view.id) return false;
+            }
+            if (state.view.type === 'tag') {
+              if (!Array.isArray(note.tags) || !note.tags.includes(state.view.id)) return false;
+            }
+            if (state.pinnedOnly && !note.pinned) return false;
+          }
+
+          if (q) {
+            const nb = getNotebookById(note.notebookId);
+            const stk = nb && nb.stackId ? getStackById(nb.stackId) : null;
+            const hay = [
+              note.title || '',
+              stripHtml(note.content || ''),
+              (note.tags || []).join(' '),
+              nb ? nb.name : '',
+              stk ? stk.name : ''
+            ]
+              .join(' ')
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (state.sortBy === 'title') {
+            return (a.title || '제목 없음').localeCompare(b.title || '제목 없음', 'ko');
+          }
+          const field = state.sortBy === 'createdAt' ? 'createdAt' : 'updatedAt';
+          return new Date(b[field] || 0).getTime() - new Date(a[field] || 0).getTime();
+        });
+
+        return list;
+      }
+
+      function getAllTagsWithCounts() {
+        const map = {};
+        state.notes.forEach((n) => {
+          if (n.trashed) return;
+          (n.tags || []).forEach((t) => {
+            map[t] = (map[t] || 0) + 1;
+          });
+        });
+        return Object.entries(map).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
+      }
+
+      // Render Sidebar (Counts, Stacks > Notebooks, Tags)
+      function renderSidebar() {
+        const activeNotes = state.notes.filter((n) => !n.trashed);
+        const pinnedNotes = activeNotes.filter((n) => n.pinned);
+        const trashedNotes = state.notes.filter((n) => n.trashed);
+
+        document.getElementById('count-all').textContent = activeNotes.length;
+        document.getElementById('count-pinned').textContent = pinnedNotes.length;
+        document.getElementById('count-trash').textContent = trashedNotes.length;
+
+        // Highlight core nav items
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          const v = btn.getAttribute('data-nav-view');
+          const active = state.view.type === v;
+          btn.classList.toggle('bg-[#e8f5ec]', active);
+          btn.classList.toggle('text-[#007a21]', active);
+          btn.classList.toggle('font-semibold', active);
+        });
+
+        // Count notes per notebook
+        const nbCounts = {};
+        activeNotes.forEach((n) => {
+          nbCounts[n.notebookId] = (nbCounts[n.notebookId] || 0) + 1;
+        });
+
+        // Render Stack > Notebook hierarchy
+        const treeEl = document.getElementById('hierarchy-tree');
+        let html = '';
+
+        state.stacks.forEach((stk) => {
+          const childNotebooks = state.notebooks.filter((nb) => nb.stackId === stk.id);
+          const stackNoteCount = childNotebooks.reduce((sum, nb) => sum + (nbCounts[nb.id] || 0), 0);
+          const isStackActive = state.view.type === 'stack' && state.view.id === stk.id;
+
+          html += `
+            <div class="rounded-lg">
+              <div class="group flex items-center justify-between px-1.5 py-1.5 rounded-lg text-sm transition-colors ${
+                isStackActive ? 'bg-[#e8f5ec] text-[#007a21] font-semibold' : 'text-gray-700 hover:bg-gray-200/70'
+              }">
+                <div class="flex items-center gap-1 min-w-0 flex-1">
+                  <button type="button" data-toggle-stack="${stk.id}" class="p-0.5 rounded hover:bg-gray-300/60 text-gray-400 shrink-0" aria-label="스택 펼치기/접기">
+                    <i data-lucide="${stk.collapsed ? 'chevron-right' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" data-select-stack="${stk.id}" class="flex items-center gap-1.5 min-w-0 flex-1 text-left">
+                    <i data-lucide="layers" class="w-3.5 h-3.5 ${isStackActive ? 'text-[#00a82d]' : 'text-gray-500'} shrink-0"></i>
+                    <span class="truncate">${escapeHtml(stk.name)}</span>
+                  </button>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" data-add-nb-to-stack="${stk.id}" title="이 스택에 노트북 추가" class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded hover:bg-gray-300/70 text-gray-500">
+                    <i data-lucide="plus" class="w-3 h-3"></i>
+                  </button>
+                  <button type="button" data-edit-stack="${stk.id}" title="스택 관리" class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded hover:bg-gray-300/70 text-gray-500">
+                    <i data-lucide="more-horizontal" class="w-3 h-3"></i>
+                  </button>
+                  <span class="text-xs text-gray-400 pl-1 min-w-[16px] text-right">${stackNoteCount}</span>
+                </div>
+              </div>
+          `;
+
+          if (!stk.collapsed) {
+            html += `<div class="ml-4 pl-2 border-l border-gray-200/90 mt-0.5 space-y-0.5">`;
+            if (childNotebooks.length === 0) {
+              html += `<div class="px-2 py-1 text-xs text-gray-400 italic">노트북 없음</div>`;
+            } else {
+              childNotebooks.forEach((nb) => {
+                const isNbActive = state.view.type === 'notebook' && state.view.id === nb.id;
+                const count = nbCounts[nb.id] || 0;
+                html += `
+                  <div class="group flex items-center justify-between px-2 py-1.5 rounded-lg text-[13px] transition-colors ${
+                    isNbActive ? 'bg-[#e8f5ec] text-[#007a21] font-semibold' : 'text-gray-600 hover:bg-gray-200/70'
+                  }">
+                    <button type="button" data-select-notebook="${nb.id}" class="flex items-center gap-2 min-w-0 flex-1 text-left">
+                      <i data-lucide="book" class="w-3.5 h-3.5 ${isNbActive ? 'text-[#00a82d]' : 'text-gray-400'} shrink-0"></i>
+                      <span class="truncate">${escapeHtml(nb.name)}</span>
+                    </button>
+                    <div class="flex items-center gap-0.5 shrink-0">
+                      <button type="button" data-edit-notebook="${nb.id}" title="노트북 관리" class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded hover:bg-gray-300/70 text-gray-500">
+                        <i data-lucide="more-horizontal" class="w-3 h-3"></i>
+                      </button>
+                      <span class="text-xs text-gray-400 pl-1 min-w-[16px] text-right">${count}</span>
+                    </div>
+                  </div>
+                `;
+              });
+            }
+            html += `</div>`;
+          }
+          html += `</div>`;
+        });
+
+        // Standalone Notebooks (no stack)
+        const unstacked = state.notebooks.filter((nb) => !nb.stackId);
+        if (unstacked.length > 0) {
+          html += `<div class="pt-1.5 space-y-0.5">`;
+          unstacked.forEach((nb) => {
+            const isNbActive = state.view.type === 'notebook' && state.view.id === nb.id;
+            const count = nbCounts[nb.id] || 0;
+            html += `
+              <div class="group flex items-center justify-between px-2 py-1.5 rounded-lg text-[13px] transition-colors ${
+                isNbActive ? 'bg-[#e8f5ec] text-[#007a21] font-semibold' : 'text-gray-600 hover:bg-gray-200/70'
+              }">
+                <button type="button" data-select-notebook="${nb.id}" class="flex items-center gap-2 min-w-0 flex-1 text-left">
+                  <i data-lucide="book" class="w-3.5 h-3.5 ${isNbActive ? 'text-[#00a82d]' : 'text-gray-400'} shrink-0"></i>
+                  <span class="truncate">${escapeHtml(nb.name)}</span>
+                </button>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" data-edit-notebook="${nb.id}" title="노트북 관리" class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded hover:bg-gray-300/70 text-gray-500">
+                    <i data-lucide="more-horizontal" class="w-3 h-3"></i>
+                  </button>
+                  <span class="text-xs text-gray-400 pl-1 min-w-[16px] text-right">${count}</span>
+                </div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        treeEl.innerHTML = html;
+
+        // Render Tags
+        const tags = getAllTagsWithCounts();
+        document.getElementById('count-tags').textContent = tags.length;
+        const tagsListEl = document.getElementById('tags-list');
+        const tagsChevron = document.getElementById('tags-chevron');
+        tagsChevron.style.transform = state.tagsExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
+        tagsListEl.classList.toggle('hidden', !state.tagsExpanded);
+
+        if (tags.length === 0) {
+          tagsListEl.innerHTML = '<span class="text-xs text-gray-400 px-1">등록된 태그가 없습니다</span>';
+        } else {
+          tagsListEl.innerHTML = tags
+            .map(([tag, cnt]) => {
+              const active = state.view.type === 'tag' && state.view.id === tag;
+              return `
+                <button type="button" data-select-tag="${escapeHtml(tag)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs transition-colors ${
+                  active
+                    ? 'bg-[#00a82d] text-white font-medium'
+                    : 'bg-gray-200/80 text-gray-700 hover:bg-gray-300/80'
+                }">
+                  <span>#${escapeHtml(tag)}</span>
+                  <span class="opacity-70 text-[10px]">${cnt}</span>
+                </button>
+              `;
+            })
+            .join('');
+        }
+
+        lucide.createIcons();
+      }
+
+      // Render Middle Pane Note List
+      function renderNoteList() {
+        const notes = getFilteredNotes();
+
+        // Update view heading
+        let title = '모든 노트';
+        if (state.view.type === 'pinned') title = '바로가기';
+        else if (state.view.type === 'trash') title = '휴지통';
+        else if (state.view.type === 'stack') {
+          const s = getStackById(state.view.id);
+          title = s ? s.name : '스택';
+        } else if (state.view.type === 'notebook') {
+          const nb = getNotebookById(state.view.id);
+          title = nb ? nb.name : '노트북';
+        } else if (state.view.type === 'tag') {
+          title = '#' + state.view.id;
+        }
+        if (state.searchQuery.trim()) {
+          title = `"${state.searchQuery.trim()}" 검색`;
+        }
+
+        document.getElementById('list-title').textContent = title;
+        document.getElementById('list-count').textContent = notes.length;
+
+        const pinFilterBtn = document.getElementById('btn-filter-pinned');
+        pinFilterBtn.classList.toggle('text-amber-500', state.pinnedOnly);
+        pinFilterBtn.classList.toggle('bg-amber-50', state.pinnedOnly);
+        pinFilterBtn.classList.toggle('hidden', state.view.type === 'trash' || state.view.type === 'pinned');
+
+        const trashBar = document.getElementById('trash-actions-bar');
+        trashBar.classList.toggle('hidden', state.view.type !== 'trash' || notes.length === 0);
+
+        // Auto-select first note if current selection is not in visible list
+        if (notes.length > 0 && !notes.some((n) => n.id === state.selectedNoteId)) {
+          state.selectedNoteId = notes[0].id;
+        } else if (notes.length === 0) {
+          state.selectedNoteId = null;
+        }
+
+        const container = document.getElementById('note-list-container');
+        if (notes.length === 0) {
+          container.innerHTML = `
+            <div class="flex flex-col items-center justify-center py-14 px-4 text-center">
+              <i data-lucide="inbox" class="w-8 h-8 text-gray-300 mb-2"></i>
+              <p class="text-sm font-medium text-gray-500">표시할 노트가 없습니다</p>
+              <p class="text-xs text-gray-400 mt-1">${
+                state.searchQuery.trim()
+                  ? '다른 검색어로 시도해 보세요.'
+                  : state.view.type === 'trash'
+                  ? '휴지통이 비어 있습니다.'
+                  : '새 노트를 작성해 기록을 시작해 보세요.'
+              }</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = notes
+          .map((note) => {
+            const isSelected = note.id === state.selectedNoteId;
+            const nb = getNotebookById(note.notebookId);
+            const snippet = stripHtml(note.content) || '내용 없음';
+            const dateText = formatKoreanDate(note.updatedAt, false);
+            const tagsHtml = (note.tags || [])
+              .slice(0, 3)
+              .map(
+                (t) =>
+                  `<span class="inline-block px-1.5 py-0.5 rounded bg-gray-100 text-[10px] text-gray-500">#${escapeHtml(t)}</span>`
+              )
+              .join('');
+
+            return `
+              <button type="button" data-select-note="${note.id}" class="w-full text-left p-3.5 rounded-xl border transition-all ${
+                isSelected
+                  ? 'bg-white border-[#00a82d]/60 shadow-sm ring-1 ring-[#00a82d]/20'
+                  : 'bg-white/70 border-transparent hover:bg-white hover:border-gray-200'
+              }">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[11px] text-gray-400 truncate">
+                    ${nb ? escapeHtml(nb.name) : '미분류'} · ${dateText}
+                  </span>
+                  ${
+                    note.pinned
+                      ? '<i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0"></i>'
+                      : ''
+                  }
+                </div>
+                <div class="text-sm font-semibold text-gray-900 truncate mb-1">
+                  ${escapeHtml(note.title || '제목 없음')}
+                </div>
+                <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+                  ${escapeHtml(snippet)}
+                </p>
+                ${tagsHtml ? `<div class="mt-2 flex items-center gap-1 flex-wrap">${tagsHtml}</div>` : ''}
+              </button>
+            `;
+          })
+          .join('');
+
+        lucide.createIcons();
+      }
+
+      // Render Right Pane Editor
+      function renderEditor() {
+        const note = getSelectedNote();
+        const emptyEl = document.getElementById('editor-empty-state');
+        const activeEl = document.getElementById('editor-active-state');
+
+        if (!note) {
+          emptyEl.classList.remove('hidden');
+          activeEl.classList.add('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        activeEl.classList.remove('hidden');
+
+        // Breadcrumb & Notebook Selector
+        const nb = getNotebookById(note.notebookId);
+        const stk = nb && nb.stackId ? getStackById(nb.stackId) : null;
+        const stkEl = document.getElementById('editor-breadcrumb-stack');
+        const sepEl = document.getElementById('editor-breadcrumb-sep');
+        if (stk) {
+          stkEl.textContent = stk.name;
+          stkEl.classList.remove('hidden');
+          sepEl.classList.remove('hidden');
+        } else {
+          stkEl.textContent = '';
+          stkEl.classList.add('hidden');
+          sepEl.classList.add('hidden');
+        }
+
+        const nbSelect = document.getElementById('editor-notebook-select');
+        let optHtml = '';
+        state.stacks.forEach((s) => {
+          const nbs = state.notebooks.filter((item) => item.stackId === s.id);
+          if (nbs.length > 0) {
+            optHtml += `<optgroup label="${escapeHtml(s.name)}">`;
+            nbs.forEach((item) => {
+              optHtml += `<option value="${item.id}" ${item.id === note.notebookId ? 'selected' : ''}>${escapeHtml(item.name)}</option>`;
+            });
+            optHtml += `</optgroup>`;
+          }
+        });
+        const unstacked = state.notebooks.filter((item) => !item.stackId);
+        if (unstacked.length > 0) {
+          optHtml += `<optgroup label="스택 미지정">`;
+          unstacked.forEach((item) => {
+            optHtml += `<option value="${item.id}" ${item.id === note.notebookId ? 'selected' : ''}>${escapeHtml(item.name)}</option>`;
+          });
+          optHtml += `</optgroup>`;
+        }
+        nbSelect.innerHTML = optHtml;
+        nbSelect.disabled = note.trashed;
+
+        // Pin button
+        const pinBtn = document.getElementById('btn-pin-note');
+        pinBtn.innerHTML = `<i data-lucide="star" class="w-4 h-4 ${note.pinned ? 'text-amber-400 fill-amber-400' : ''}"></i>`;
+        pinBtn.classList.toggle('hidden', note.trashed);
+
+        // Restore & Delete buttons
+        document.getElementById('btn-restore-note').classList.toggle('hidden', !note.trashed);
+        document.getElementById('editor-trash-notice').classList.toggle('hidden', !note.trashed);
+        const delBtn = document.getElementById('btn-delete-note');
+        delBtn.title = note.trashed ? '영구 삭제' : '휴지통으로 이동';
+
+        // Date & Title & Body
+        document.getElementById('editor-modified-date').textContent = '수정됨 ' + formatKoreanDate(note.updatedAt, true);
+        const titleInput = document.getElementById('editor-title');
+        const bodyEl = document.getElementById('editor-body');
+
+        titleInput.value = note.title || '';
+        titleInput.disabled = note.trashed;
+        bodyEl.innerHTML = note.content || '';
+        bodyEl.contentEditable = note.trashed ? 'false' : 'true';
+        document.getElementById('editor-toolbar').classList.toggle('opacity-40', note.trashed);
+        document.getElementById('editor-toolbar').classList.toggle('pointer-events-none', note.trashed);
+
+        updateCharCount();
+        renderEditorTags(note);
+        lucide.createIcons();
+      }
+
+      function renderEditorTags(note) {
+        const container = document.getElementById('editor-tags-container');
+        const input = document.getElementById('editor-tag-input');
+        input.disabled = note.trashed;
+        container.innerHTML = (note.tags || [])
+          .map(
+            (t) => `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-xs text-gray-700">
+                <span>#${escapeHtml(t)}</span>
+                ${
+                  note.trashed
+                    ? ''
+                    : `<button type="button" data-remove-tag="${escapeHtml(t)}" class="text-gray-400 hover:text-red-500" aria-label="태그 삭제">&times;</button>`
+                }
+              </span>
+            `
+          )
+          .join('');
+      }
+
+      function updateCharCount() {
+        const bodyEl = document.getElementById('editor-body');
+        const text = (bodyEl.innerText || '').replace(/\n/g, '').trim();
+        document.getElementById('editor-char-count').textContent = `${text.length.toLocaleString()}자`;
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderNoteList();
+        renderEditor();
+      }
+
+      // Mobile pane switching
+      function showMobileEditor() {
+        if (window.innerWidth < 768) {
+          document.getElementById('list-pane').classList.add('hidden');
+          document.getElementById('editor-pane').classList.remove('hidden');
+          document.getElementById('editor-pane').classList.add('flex');
+        }
+      }
+
+      function showMobileList() {
+        if (window.innerWidth < 768) {
+          document.getElementById('list-pane').classList.remove('hidden');
+          document.getElementById('editor-pane').classList.add('hidden');
+          document.getElementById('editor-pane').classList.remove('flex');
+        }
+      }
+
+      function toggleSidebar(open) {
+        state.sidebarOpen = open;
+        const sidebar = document.getElementById('sidebar-pane');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+
+      // Sync checkbox DOM attributes so innerHTML captures checked state
+      function syncCheckboxAttributes() {
+        const bodyEl = document.getElementById('editor-body');
+        bodyEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          if (cb.checked) {
+            cb.setAttribute('checked', 'checked');
+            cb.closest('.checklist-row')?.classList.add('checked');
+          } else {
+            cb.removeAttribute('checked');
+            cb.closest('.checklist-row')?.classList.remove('checked');
+          }
+        });
+      }
+
+      // Schedule auto-save when typing in editor
+      function handleEditorChange() {
+        const note = getSelectedNote();
+        if (!note || note.trashed) return;
+
+        syncCheckboxAttributes();
+        note.title = document.getElementById('editor-title').value;
+        note.content = document.getElementById('editor-body').innerHTML;
+        note.updatedAt = new Date().toISOString();
+
+        document.getElementById('editor-modified-date').textContent = '수정됨 ' + formatKoreanDate(note.updatedAt, true);
+        updateCharCount();
+
+        const statusEl = document.getElementById('save-status');
+        statusEl.innerHTML = '<span class="text-gray-400">저장 중...</span>';
+
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          persistState();
+          renderNoteList();
+          statusEl.innerHTML = '<i data-lucide="check" class="w-3 h-3 text-[#00a82d]"></i><span>저장됨</span>';
+          lucide.createIcons();
+        }, 350);
+      }
+
+      // Create a new note in the most relevant notebook
+      function createNewNote() {
+        let targetNbId = null;
+        if (state.view.type === 'notebook' && getNotebookById(state.view.id)) {
+          targetNbId = state.view.id;
+        } else if (state.view.type === 'stack') {
+          const nb = state.notebooks.find((n) => n.stackId === state.view.id);
+          if (nb) targetNbId = nb.id;
+        }
+        if (!targetNbId) {
+          if (state.notebooks.length === 0) {
+            const defaultNb = { id: generateId('nb'), stackId: null, name: '기본 노트북' };
+            state.notebooks.push(defaultNb);
+            targetNbId = defaultNb.id;
+          } else {
+            targetNbId = state.notebooks[0].id;
+          }
+        }
+
+        if (state.view.type === 'trash') {
+          state.view = { type: 'notebook', id: targetNbId };
+        }
+
+        const now = new Date().toISOString();
+        const newNote = {
+          id: generateId('note'),
+          notebookId: targetNbId,
+          title: '',
+          content: '',
+          tags: state.view.type === 'tag' && state.view.id ? [state.view.id] : [],
+          pinned: state.view.type === 'pinned',
+          trashed: false,
+          createdAt: now,
+          updatedAt: now
+        };
+
+        state.notes.unshift(newNote);
+        state.selectedNoteId = newNote.id;
+        state.searchQuery = '';
+        document.getElementById('global-search').value = '';
+        document.getElementById('btn-clear-search').classList.add('hidden');
+
+        persistState();
+        renderAll();
+        toggleSidebar(false);
+        showMobileEditor();
+        document.getElementById('editor-title').focus();
+      }
+
+      // Modal helper
+      function openModal({ title, bodyHtml, confirmText = '확인', confirmDanger = false, onSubmit }) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const confirmBtn = document.getElementById('modal-confirm');
+        confirmBtn.textContent = confirmText;
+        confirmBtn.className = confirmDanger
+          ? 'px-4 py-2 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition-colors'
+          : 'px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#00a82d] hover:bg-[#008f26] transition-colors';
+
+        modalSubmitHandler = onSubmit;
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+
+        const firstInput = overlay.querySelector('input, select');
+        if (firstInput) setTimeout(() => firstInput.focus(), 30);
+      }
+
+      function closeModal() {
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        modalSubmitHandler = null;
+      }
+
+      // Stack CRUD Modals
+      function openCreateStackModal() {
+        openModal({
+          title: '새 스택 만들기',
+          bodyHtml: `
+            <label class="block">
+              <span class="block text-xs font-medium text-gray-600 mb-1.5">스택 이름 (상위 묶음)</span>
+              <input id="modal-stack-name" type="text" required placeholder="예: 대학원 수업, 독서 아카이브" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-[#00a82d]" />
+            </label>
+          `,
+          confirmText: '만들기',
+          onSubmit: () => {
+            const name = document.getElementById('modal-stack-name').value.trim();
+            if (!name) return;
+            const stk = { id: generateId('stk'), name, collapsed: false };
+            state.stacks.push(stk);
+            state.view = { type: 'stack', id: stk.id };
+            persistState();
+            renderAll();
+            showToast(`"${name}" 스택을 만들었습니다.`);
+          }
+        });
+      }
+
+      function openEditStackModal(stackId) {
+        const stk = getStackById(stackId);
+        if (!stk) return;
+        openModal({
+          title: '스택 관리',
+          bodyHtml: `
+            <label class="block">
+              <span class="block text-xs font-medium text-gray-600 mb-1.5">스택 이름</span>
+              <input id="modal-edit-stack-name" type="text" required value="${escapeHtml(stk.name)}" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-[#00a82d]" />
+            </label>
+            <div class="pt-3 border-t border-gray-100">
+              <button id="btn-modal-delete-stack" type="button" class="text-xs font-medium text-red-600 hover:underline flex items-center gap-1">
+                <span>이 스택 삭제 (포함된 노트북은 유지됨)</span>
+              </button>
+            </div>
+          `,
+          confirmText: '저장',
+          onSubmit: () => {
+            const name = document.getElementById('modal-edit-stack-name').value.trim();
+            if (!name) return;
+            stk.name = name;
+            persistState();
+            renderAll();
+            showToast('스택 이름을 변경했습니다.');
+          }
+        });
+
+        setTimeout(() => {
+          const delBtn = document.getElementById('btn-modal-delete-stack');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              state.notebooks.forEach((nb) => {
+                if (nb.stackId === stackId) nb.stackId = null;
+              });
+              state.stacks = state.stacks.filter((s) => s.id !== stackId);
+              if (state.view.type === 'stack' && state.view.id === stackId) {
+                state.view = { type: 'all', id: null };
+              }
+              persistState();
+              closeModal();
+              renderAll();
+              showToast('스택을 삭제했습니다. 노트북은 미지정으로 이동되었습니다.');
+            });
+          }
+        }, 10);
+      }
+
+      // Notebook CRUD Modals
+      function openCreateNotebookModal(presetStackId = '') {
+        const stackOptions =
+          `<option value="">스택 미지정 (독립 노트북)</option>` +
+          state.stacks
+            .map(
+              (s) =>
+                `<option value="${s.id}" ${s.id === presetStackId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+            )
+            .join('');
+
+        openModal({
+          title: '새 노트북 만들기',
+          bodyHtml: `
+            <label class="block">
+              <span class="block text-xs font-medium text-gray-600 mb-1.5">노트북 이름 (폴더)</span>
+              <input id="modal-nb-name" type="text" required placeholder="예: 2026 강의 노트, 회의록" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-[#00a82d]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-medium text-gray-600 mb-1.5">상위 스택 선택</span>
+              <select id="modal-nb-stack" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-[#00a82d] bg-white">
+                ${stackOptions}
+              </select>
+            </label>
+          `,
+          confirmText: '만들기',
+          onSubmit: () => {
+            const name = document.getElementById('modal-nb-name').value.trim();
+            const stackId = document.getElementById('modal-nb-stack').value || null;
+            if (!name) return;
+            const nb = { id: generateId('nb'), stackId, name };
+            state.notebooks.push(nb);
+            if (stackId) {
+              const parent = getStackById(stackId);
+              if (parent) parent.collapsed = false;
+            }
+            state.view = { type: 'notebook', id: nb.id };
+            persistState();
+            renderAll();
+            showToast(`"${name}" 노트북을 만들었습니다.`);
+          }
+        });
+      }
+
+      function openEditNotebookModal(nbId) {
+        const nb = getNotebookById(nbId);
+        if (!nb) return;
+        const stackOptions =
+          `<option value="" ${!nb.stackId ? 'selected' : ''}>스택 미지정 (독립 노트북)</option>` +
+          state.stacks
+            .map(
+              (s) =>
+                `<option value="${s.id}" ${s.id === nb.stackId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+            )
+            .join('');
+
+        openModal({
+          title: '노트북 관리',
+          bodyHtml: `
+            <label class="block">
+              <span class="block text-xs font-medium text-gray-600 mb-1.5">노트북 이름</span>
+              <input id="modal-edit-nb-name" type="text" required value="${escapeHtml(nb.name)}" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-[#00a82d]" />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-medium text-gray-600 mb-1.5">상위 스택 변경</span>
+              <select id="modal-edit-nb-stack" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-[#00a82d] bg-white">
+                ${stackOptions}
+              </select>
+            </label>
+            <div class="pt-3 border-t border-gray-100">
+              <button id="btn-modal-delete-nb" type="button" class="text-xs font-medium text-red-600 hover:underline">
+                이 노트북 삭제 (노트는 휴지통으로 이동)
+              </button>
+            </div>
+          `,
+          confirmText: '저장',
+          onSubmit: () => {
+            const name = document.getElementById('modal-edit-nb-name').value.trim();
+            const stackId = document.getElementById('modal-edit-nb-stack').value || null;
+            if (!name) return;
+            nb.name = name;
+            nb.stackId = stackId;
+            if (stackId) {
+              const parent = getStackById(stackId);
+              if (parent) parent.collapsed = false;
+            }
+            persistState();
+            renderAll();
+            showToast('노트북 정보를 수정했습니다.');
+          }
+        });
+
+        setTimeout(() => {
+          const delBtn = document.getElementById('btn-modal-delete-nb');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              state.notes.forEach((n) => {
+                if (n.notebookId === nbId) {
+                  n.trashed = true;
+                  n.pinned = false;
+                }
+              });
+              state.notebooks = state.notebooks.filter((item) => item.id !== nbId);
+              if (state.view.type === 'notebook' && state.view.id === nbId) {
+                state.view = { type: 'all', id: null };
+              }
+              persistState();
+              closeModal();
+              renderAll();
+              showToast('노트북을 삭제하고 노트를 휴지통으로 이동했습니다.');
+            });
+          }
+        }, 10);
+      }
+
+      // Export & Import JSON Backup
+      function exportBackupJson() {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          stacks: state.stacks,
+          notebooks: state.notebooks,
+          notes: state.notes
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `my-notes-backup-${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('전체 백업(JSON) 파일을 다운로드했습니다.');
+      }
+
+      function importBackupJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!Array.isArray(parsed.stacks) || !Array.isArray(parsed.notebooks) || !Array.isArray(parsed.notes)) {
+              showToast('올바른 노트 백업 JSON 형식이 아닙니다.');
+              return;
+            }
+            state.stacks = parsed.stacks;
+            state.notebooks = parsed.notebooks;
+            state.notes = parsed.notes;
+            state.view = { type: 'all', id: null };
+            state.selectedNoteId = state.notes.find((n) => !n.trashed)?.id || null;
+            persistState();
+            renderAll();
+            showToast(`백업을 불러왔습니다. (노트 ${state.notes.length}개)`);
+          } catch (e) {
+            showToast('파일을 읽는 중 오류가 발생했습니다.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Export single note as Markdown
+      function htmlToMarkdown(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html || '';
+        function walk(node) {
+          if (node.nodeType === 3) return node.textContent;
+          if (node.nodeType !== 1) return '';
+          const tag = node.tagName.toLowerCase();
+          const children = Array.from(node.childNodes).map(walk).join('');
+          if (tag === 'h1') return `# ${children.trim()}\n\n`;
+          if (tag === 'h2') return `## ${children.trim()}\n\n`;
+          if (tag === 'h3') return `### ${children.trim()}\n\n`;
+          if (tag === 'strong' || tag === 'b') return `**${children}**`;
+          if (tag === 'em' || tag === 'i') return `*${children}*`;
+          if (tag === 'del' || tag === 's' || tag === 'strike') return `~~${children}~~`;
+          if (tag === 'blockquote') return `> ${children.trim().replace(/\n/g, '\n> ')}\n\n`;
+          if (tag === 'pre') return '```\n' + node.textContent.trim() + '\n```\n\n';
+          if (tag === 'hr') return '---\n\n';
+          if (tag === 'a') return `[${children}](${node.getAttribute('href') || ''})`;
+          if (tag === 'li') return `- ${children.trim()}\n`;
+          if (tag === 'ul' || tag === 'ol') return `${children}\n`;
+          if (tag === 'br') return '\n';
+          if (tag === 'div' && node.classList.contains('checklist-row')) {
+            const cb = node.querySelector('input[type="checkbox"]');
+            const txt = node.querySelector('.checklist-text')?.textContent || children;
+            return `- [${cb && cb.checked ? 'x' : ' '}] ${txt.trim()}\n`;
+          }
+          if (tag === 'p' || tag === 'div') return `${children.trim()}\n\n`;
+          return children;
+        }
+        return walk(div).replace(/\n{3,}/g, '\n\n').trim();
+      }
+
+      function exportCurrentNoteMd() {
+        const note = getSelectedNote();
+        if (!note) return;
+        const nb = getNotebookById(note.notebookId);
+        const stk = nb && nb.stackId ? getStackById(nb.stackId) : null;
+        const header = [
+          `# ${note.title || '제목 없음'}`,
+          `> 위치: ${stk ? stk.name + ' > ' : ''}${nb ? nb.name : '미분류'} | 수정일: ${formatKoreanDate(note.updatedAt, true)}`,
+          note.tags && note.tags.length ? `> 태그: ${note.tags.map((t) => '#' + t).join(' ')}` : ''
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+        const md = header + '\n\n' + htmlToMarkdown(note.content);
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeName = (note.title || 'untitled').replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+        a.href = url;
+        a.download = `${safeName}.md`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('마크다운(.md) 파일로 저장했습니다.');
+      }
+
+      function copyCurrentNoteText() {
+        const note = getSelectedNote();
+        if (!note) return;
+        const text = `${note.title || '제목 없음'}\n\n${stripHtml(note.content)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast('노트 내용을 클립보드에 복사했습니다.'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('노트 내용을 클립보드에 복사했습니다.');
+        } catch (e) {
+          showToast('복사에 실패했습니다.');
+        }
+        ta.remove();
+      }
+
+      // Bind All Events
+      function bindEvents() {
+        // Sidebar open/close (mobile)
+        document.getElementById('btn-open-sidebar').addEventListener('click', () => toggleSidebar(true));
+        document.getElementById('btn-close-sidebar').addEventListener('click', () => toggleSidebar(false));
+        document.getElementById('sidebar-backdrop').addEventListener('click', () => toggleSidebar(false));
+        document.getElementById('btn-mobile-back').addEventListener('click', showMobileList);
+
+        // New note buttons
+        document.getElementById('btn-new-note').addEventListener('click', createNewNote);
+        document.getElementById('btn-empty-new-note').addEventListener('click', createNewNote);
+
+        // Search input
+        const searchInput = document.getElementById('global-search');
+        const clearSearchBtn = document.getElementById('btn-clear-search');
+        searchInput.addEventListener('input', () => {
+          state.searchQuery = searchInput.value;
+          clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+          renderNoteList();
+          renderEditor();
+        });
+        clearSearchBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          state.searchQuery = '';
+          clearSearchBtn.classList.add('hidden');
+          renderNoteList();
+          renderEditor();
+        });
+
+        // Core nav items (all, pinned, trash)
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.view = { type: btn.getAttribute('data-nav-view'), id: null };
+            state.pinnedOnly = false;
+            renderAll();
+            toggleSidebar(false);
+            showMobileList();
+          });
+        });
+
+        // Add Stack / Notebook buttons
+        document.getElementById('btn-add-stack').addEventListener('click', openCreateStackModal);
+        document.getElementById('btn-add-notebook').addEventListener('click', () => {
+          const preset = state.view.type === 'stack' ? state.view.id : '';
+          openCreateNotebookModal(preset);
+        });
+
+        // Hierarchy Tree delegation (Stacks & Notebooks)
+        document.getElementById('hierarchy-tree').addEventListener('click', (e) => {
+          const toggleStk = e.target.closest('[data-toggle-stack]');
+          if (toggleStk) {
+            const stk = getStackById(toggleStk.getAttribute('data-toggle-stack'));
+            if (stk) {
+              stk.collapsed = !stk.collapsed;
+              persistState();
+              renderSidebar();
+            }
+            return;
+          }
+          const addNbToStk = e.target.closest('[data-add-nb-to-stack]');
+          if (addNbToStk) {
+            openCreateNotebookModal(addNbToStk.getAttribute('data-add-nb-to-stack'));
+            return;
+          }
+          const editStk = e.target.closest('[data-edit-stack]');
+          if (editStk) {
+            openEditStackModal(editStk.getAttribute('data-edit-stack'));
+            return;
+          }
+          const selStk = e.target.closest('[data-select-stack]');
+          if (selStk) {
+            state.view = { type: 'stack', id: selStk.getAttribute('data-select-stack') };
+            state.pinnedOnly = false;
+            renderAll();
+            toggleSidebar(false);
+            showMobileList();
+            return;
+          }
+          const editNb = e.target.closest('[data-edit-notebook]');
+          if (editNb) {
+            openEditNotebookModal(editNb.getAttribute('data-edit-notebook'));
+            return;
+          }
+          const selNb = e.target.closest('[data-select-notebook]');
+          if (selNb) {
+            state.view = { type: 'notebook', id: selNb.getAttribute('data-select-notebook') };
+            state.pinnedOnly = false;
+            renderAll();
+            toggleSidebar(false);
+            showMobileList();
+          }
+        });
+
+        // Tags toggle & selection
+        document.getElementById('btn-toggle-tags').addEventListener('click', () => {
+          state.tagsExpanded = !state.tagsExpanded;
+          renderSidebar();
+        });
+        document.getElementById('tags-list').addEventListener('click', (e) => {
+          const tagBtn = e.target.closest('[data-select-tag]');
+          if (tagBtn) {
+            state.view = { type: 'tag', id: tagBtn.getAttribute('data-select-tag') };
+            state.pinnedOnly = false;
+            renderAll();
+            toggleSidebar(false);
+            showMobileList();
+          }
+        });
+
+        // Sort & Pinned filter
+        document.getElementById('sort-select').addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          renderNoteList();
+        });
+        document.getElementById('btn-filter-pinned').addEventListener('click', () => {
+          state.pinnedOnly = !state.pinnedOnly;
+          renderNoteList();
+          renderEditor();
+        });
+
+        // Empty Trash
+        document.getElementById('btn-empty-trash').addEventListener('click', () => {
+          openModal({
+            title: '휴지통 비우기',
+            bodyHtml: '<p class="text-sm text-gray-600">휴지통에 있는 모든 노트가 영구적으로 삭제됩니다. 계속하시겠습니까?</p>',
+            confirmText: '영구 삭제',
+            confirmDanger: true,
+            onSubmit: () => {
+              state.notes = state.notes.filter((n) => !n.trashed);
+              state.selectedNoteId = null;
+              persistState();
+              renderAll();
+              showToast('휴지통을 비웠습니다.');
+            }
+          });
+        });
+
+        // Note List click delegation
+        document.getElementById('note-list-container').addEventListener('click', (e) => {
+          const card = e.target.closest('[data-select-note]');
+          if (!card) return;
+          state.selectedNoteId = card.getAttribute('data-select-note');
+          renderNoteList();
+          renderEditor();
+          showMobileEditor();
+        });
+
+        // Focus Mode toggle
+        document.getElementById('btn-toggle-focus').addEventListener('click', () => {
+          state.focusMode = !state.focusMode;
+          document.getElementById('app-shell').classList.toggle('focus-mode', state.focusMode);
+          const icon = document.getElementById('focus-icon');
+          icon.setAttribute('data-lucide', state.focusMode ? 'minimize-2' : 'maximize-2');
+          lucide.createIcons();
+        });
+
+        // Editor Move Notebook
+        document.getElementById('editor-notebook-select').addEventListener('change', (e) => {
+          const note = getSelectedNote();
+          if (!note || note.trashed) return;
+          note.notebookId = e.target.value;
+          note.updatedAt = new Date().toISOString();
+          persistState();
+          renderAll();
+          showToast('노트북을 이동했습니다.');
+        });
+
+        // Pin / Export MD / Copy / Restore / Delete note
+        document.getElementById('btn-pin-note').addEventListener('click', () => {
+          const note = getSelectedNote();
+          if (!note || note.trashed) return;
+          note.pinned = !note.pinned;
+          persistState();
+          renderAll();
+          showToast(note.pinned ? '바로가기에 추가했습니다.' : '바로가기에서 해제했습니다.');
+        });
+
+        document.getElementById('btn-export-md').addEventListener('click', exportCurrentNoteMd);
+        document.getElementById('btn-copy-note').addEventListener('click', copyCurrentNoteText);
+
+        const restoreAction = () => {
+          const note = getSelectedNote();
+          if (!note) return;
+          note.trashed = false;
+          if (!getNotebookById(note.notebookId)) {
+            if (state.notebooks.length === 0) {
+              state.notebooks.push({ id: generateId('nb'), stackId: null, name: '기본 노트북' });
+            }
+            note.notebookId = state.notebooks[0].id;
+          }
+          persistState();
+          renderAll();
+          showToast('노트를 복원했습니다.');
+        };
+        document.getElementById('btn-restore-note').addEventListener('click', restoreAction);
+        document.getElementById('btn-notice-restore').addEventListener('click', restoreAction);
+
+        document.getElementById('btn-delete-note').addEventListener('click', () => {
+          const note = getSelectedNote();
+          if (!note) return;
+          if (!note.trashed) {
+            note.trashed = true;
+            note.pinned = false;
+            persistState();
+            renderAll();
+            showToast('노트를 휴지통으로 이동했습니다.');
+          } else {
+            openModal({
+              title: '노트 영구 삭제',
+              bodyHtml: `<p class="text-sm text-gray-600">"<strong>${escapeHtml(note.title || '제목 없음')}</strong>" 노트를 영구적으로 삭제하시겠습니까?</p>`,
+              confirmText: '영구 삭제',
+              confirmDanger: true,
+              onSubmit: () => {
+                state.notes = state.notes.filter((n) => n.id !== note.id);
+                state.selectedNoteId = null;
+                persistState();
+                renderAll();
+                showToast('노트를 영구 삭제했습니다.');
+              }
+            });
+          }
+        });
+
+        // Editor input & keyboard shortcuts
+        document.getElementById('editor-title').addEventListener('input', handleEditorChange);
+        const bodyEl = document.getElementById('editor-body');
+        bodyEl.addEventListener('input', handleEditorChange);
+        bodyEl.addEventListener('change', (e) => {
+          if (e.target && e.target.type === 'checkbox') {
+            handleEditorChange();
+          }
+        });
+        bodyEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            document.execCommand(e.shiftKey ? 'outdent' : 'indent', false, null);
+            handleEditorChange();
+          }
+        });
+
+        // Rich Toolbar commands (preventDefault on mousedown preserves editor selection)
+        const toolbar = document.getElementById('editor-toolbar');
+        toolbar.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) {
+            e.preventDefault();
+          }
+        });
+        toolbar.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          const note = getSelectedNote();
+          if (!note || note.trashed) return;
+
+          bodyEl.focus();
+          const cmd = btn.getAttribute('data-cmd');
+          const val = btn.getAttribute('data-val') || null;
+          const action = btn.getAttribute('data-action');
+
+          if (cmd) {
+            document.execCommand(cmd, false, val);
+            handleEditorChange();
+          } else if (action === 'highlight') {
+            document.execCommand('hiliteColor', false, '#fef08a');
+            handleEditorChange();
+          } else if (action === 'checklist') {
+            const html = '<div class="checklist-row"><input type="checkbox" /><span class="checklist-text">할 일 입력</span></div><p><br></p>';
+            document.execCommand('insertHTML', false, html);
+            handleEditorChange();
+          } else if (action === 'link') {
+            const sel = window.getSelection();
+            const savedRange = sel && sel.rangeCount > 0 ? sel.getRangeAt(0).cloneRange() : null;
+            openModal({
+              title: '링크 삽입',
+              bodyHtml: `
+                <label class="block">
+                  <span class="block text-xs font-medium text-gray-600 mb-1.5">URL 주소</span>
+                  <input id="modal-link-url" type="url" required placeholder="https://example.com" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-[#00a82d]" />
+                </label>
+                <label class="block">
+                  <span class="block text-xs font-medium text-gray-600 mb-1.5">표시 텍스트 (선택)</span>
+                  <input id="modal-link-text" type="text" placeholder="링크 이름" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-[#00a82d]" />
+                </label>
+              `,
+              confirmText: '삽입',
+              onSubmit: () => {
+                const url = document.getElementById('modal-link-url').value.trim();
+                const text = document.getElementById('modal-link-text').value.trim() || url;
+                if (!url) return;
+                bodyEl.focus();
+                if (savedRange) {
+                  const s = window.getSelection();
+                  s.removeAllRanges();
+                  s.addRange(savedRange);
+                }
+                document.execCommand(
+                  'insertHTML',
+                  false,
+                  `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>&nbsp;`
+                );
+                handleEditorChange();
+              }
+            });
+          }
+        });
+
+        // Tag input & removal
+        const tagInput = document.getElementById('editor-tag-input');
+        tagInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const note = getSelectedNote();
+            if (!note || note.trashed) return;
+            const raw = tagInput.value.trim().replace(/^#/, '');
+            if (!raw) return;
+            if (!Array.isArray(note.tags)) note.tags = [];
+            if (!note.tags.includes(raw)) {
+              note.tags.push(raw);
+              persistState();
+              renderSidebar();
+              renderNoteList();
+              renderEditorTags(note);
+            }
+            tagInput.value = '';
+          }
+        });
+
+        document.getElementById('editor-tags-container').addEventListener('click', (e) => {
+          const rmBtn = e.target.closest('[data-remove-tag]');
+          if (!rmBtn) return;
+          const note = getSelectedNote();
+          if (!note || note.trashed) return;
+          const tag = rmBtn.getAttribute('data-remove-tag');
+          note.tags = (note.tags || []).filter((t) => t !== tag);
+          persistState();
+          renderSidebar();
+          renderNoteList();
+          renderEditorTags(note);
+        });
+
+        // JSON Backup Export & Import
+        document.getElementById('btn-export-json').addEventListener('click', exportBackupJson);
+        const importInput = document.getElementById('input-import-file');
+        document.getElementById('btn-import-json').addEventListener('click', () => importInput.click());
+        importInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) importBackupJson(file);
+          importInput.value = '';
+        });
+
+        // Modal form & close handlers
+        document.getElementById('modal-close').addEventListener('click', closeModal);
+        document.getElementById('modal-cancel').addEventListener('click', closeModal);
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-overlay') closeModal();
+        });
+        document.getElementById('modal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const handler = modalSubmitHandler;
+          closeModal();
+          if (handler) handler();
+        });
+
+        // Responsive resize reset
+        window.addEventListener('resize', () => {
+          if (window.innerWidth >= 768) {
+            document.getElementById('list-pane').classList.remove('hidden');
+            document.getElementById('editor-pane').classList.remove('hidden');
+            document.getElementById('editor-pane').classList.add('flex');
+          }
+        });
+      }
+
+      // =========================================================
+      // Google Drive JSON Sync (Daily Auto-Sync + Manual Backup)
+      // =========================================================
+      function loadGDriveConfig() {
+        try {
+          const raw = localStorage.getItem(GDRIVE_CONFIG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            gdriveConfig = {
+              clientId: String(parsed.clientId || ''),
+              syncMode: parsed.syncMode || 'daily',
+              lastSyncedAt: parsed.lastSyncedAt || null,
+              fileId: parsed.fileId || null
+            };
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function saveGDriveConfig() {
+        try {
+          localStorage.setItem(GDRIVE_CONFIG_KEY, JSON.stringify(gdriveConfig));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function isGDriveTokenValid() {
+        return Boolean(gdriveAccessToken) && Date.now() < gdriveTokenExpiresAt - 30000;
+      }
+
+      function isDailySyncDue() {
+        if (!gdriveConfig.lastSyncedAt) return true;
+        const last = new Date(gdriveConfig.lastSyncedAt).getTime();
+        if (isNaN(last)) return true;
+        return Date.now() - last >= ONE_DAY_MS;
+      }
+
+      function setGDriveFeedback(type, msg) {
+        const box = document.getElementById('gdrive-feedback');
+        if (!box) return;
+        if (!msg) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.textContent = msg;
+        box.className = 'px-3 py-2.5 rounded-lg text-xs leading-relaxed border ' + (
+          type === 'error'
+            ? 'bg-red-50 border-red-200 text-red-700'
+            : type === 'success'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            : 'bg-blue-50 border-blue-200 text-blue-800'
+        );
+        box.classList.remove('hidden');
+      }
+
+      function updateGDriveUI() {
+        const connected = isGDriveTokenValid();
+        const dot = document.getElementById('gdrive-status-dot');
+        const shortText = document.getElementById('gdrive-status-short');
+        const hint = document.getElementById('gdrive-last-sync-hint');
+        const badge = document.getElementById('gdrive-modal-badge');
+        const lastSyncEl = document.getElementById('gdrive-modal-last-sync');
+        const connectBtn = document.getElementById('btn-gdrive-connect');
+        const disconnectBtn = document.getElementById('btn-gdrive-disconnect');
+
+        const lastText = gdriveConfig.lastSyncedAt
+          ? formatKoreanDate(gdriveConfig.lastSyncedAt, true)
+          : '기록 없음';
+
+        if (connected) {
+          dot.className = 'w-2 h-2 rounded-full bg-[#00a82d]';
+          shortText.textContent = gdriveBusy ? '동기화 중...' : '연결됨';
+          shortText.className = 'text-[10px] font-medium text-[#008f26]';
+          badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#00a82d]"></span><span>연결됨</span>';
+          connectBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>토큰 새로고침</span>';
+          disconnectBtn.classList.remove('hidden');
+        } else if (gdriveConfig.clientId && gdriveConfig.syncMode === 'daily' && isDailySyncDue()) {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          shortText.textContent = '백업 필요';
+          shortText.className = 'text-[10px] font-medium text-amber-600';
+          badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>오늘 백업 필요</span>';
+          connectBtn.innerHTML = '<i data-lucide="log-in" class="w-3.5 h-3.5"></i><span>Google 계정 연결</span>';
+          disconnectBtn.classList.add('hidden');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-gray-300';
+          shortText.textContent = '미연결';
+          shortText.className = 'text-[10px] text-gray-400';
+          badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-200 text-gray-600';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span><span>미연결</span>';
+          connectBtn.innerHTML = '<i data-lucide="log-in" class="w-3.5 h-3.5"></i><span>Google 계정 연결</span>';
+          disconnectBtn.classList.add('hidden');
+        }
+
+        if (lastSyncEl) lastSyncEl.textContent = lastText;
+        if (hint) {
+          hint.textContent = gdriveConfig.lastSyncedAt
+            ? `최근 드라이브 백업: ${formatKoreanDate(gdriveConfig.lastSyncedAt, false)}`
+            : '브라우저 자동 저장 · 드라이브 백업 가능';
+        }
+        lucide.createIcons();
+      }
+
+      function loadGoogleIdentityScript() {
+        return new Promise((resolve, reject) => {
+          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+            resolve();
+            return;
+          }
+          const existing = document.getElementById('gis-client-script');
+          if (existing) {
+            existing.addEventListener('load', () => resolve());
+            existing.addEventListener('error', () => reject(new Error('Google 로그인 스크립트를 불러올 수 없습니다.')));
+            return;
+          }
+          const script = document.createElement('script');
+          script.id = 'gis-client-script';
+          script.src = 'https://accounts.google.com/gsi/client';
+          script.async = true;
+          script.defer = true;
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error('Google 로그인 스크립트를 불러올 수 없습니다. 네트워크 연결을 확인해 주세요.'));
+          document.head.appendChild(script);
+        });
+      }
+
+      function requestGDriveToken(interactive = true) {
+        return new Promise(async (resolve, reject) => {
+          const clientId = (gdriveConfig.clientId || '').trim();
+          if (!clientId) {
+            reject(new Error('먼저 Google OAuth Client ID를 입력하고 저장해 주세요.'));
+            return;
+          }
+          try {
+            await loadGoogleIdentityScript();
+            if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+              reject(new Error('Google 로그인 모듈을 초기화할 수 없습니다. 별도 호스팅(GitHub Pages, Cloudflare Pages 등)에서 열어 주세요.'));
+              return;
+            }
+            const tokenClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: GDRIVE_SCOPE,
+              callback: (resp) => {
+                if (resp && resp.access_token) {
+                  gdriveAccessToken = resp.access_token;
+                  const expiresInSec = Number(resp.expires_in || 3600);
+                  gdriveTokenExpiresAt = Date.now() + expiresInSec * 1000;
+                  updateGDriveUI();
+                  resolve(gdriveAccessToken);
+                } else {
+                  reject(new Error(resp && resp.error ? `인증 오류: ${resp.error}` : '구글 계정 인증이 취소되었습니다.'));
+                }
+              },
+              error_callback: () => {
+                reject(new Error('로그인 팝업이 차단되었거나 현재 미리보기 환경에서는 Google OAuth가 제한됩니다. HTML 파일을 호스팅에 올려 사용해 주세요.'));
+              }
+            });
+            tokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function findDriveBackupFile(token) {
+        try {
+          const q = encodeURIComponent(`name='${GDRIVE_BACKUP_FILENAME}' and trashed=false`);
+          const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive`;
+          const res = await fetch(url, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) throw new Error(`드라이브 파일 조회 실패 (${res.status})`);
+          const data = await res.json();
+          return data.files && data.files.length > 0 ? data.files[0] : null;
+        } catch (err) {
+          throw new Error(err.message || '구글 드라이브 연결 중 오류가 발생했습니다.');
+        }
+      }
+
+      async function uploadToGoogleDrive(silent = false) {
+        if (gdriveBusy) return;
+        gdriveBusy = true;
+        updateGDriveUI();
+        try {
+          const token = isGDriveTokenValid() ? gdriveAccessToken : await requestGDriveToken(true);
+          let fileId = gdriveConfig.fileId;
+          if (!fileId) {
+            const existing = await findDriveBackupFile(token);
+            if (existing) fileId = existing.id;
+          }
+
+          const payload = {
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            stacks: state.stacks,
+            notebooks: state.notebooks,
+            notes: state.notes
+          };
+
+          const metadata = {
+            name: GDRIVE_BACKUP_FILENAME,
+            mimeType: 'application/json'
+          };
+
+          const boundary = '-------noteArchiveBoundary' + Date.now();
+          const multipartBody =
+            `--${boundary}\r\n` +
+            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+            JSON.stringify(metadata) +
+            `\r\n--${boundary}\r\n` +
+            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+            JSON.stringify(payload, null, 2) +
+            `\r\n--${boundary}--`;
+
+          const endpoint = fileId
+            ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=multipart`
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+          const res = await fetch(endpoint, {
+            method: fileId ? 'PATCH' : 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': `multipart/related; boundary=${boundary}`
+            },
+            body: multipartBody
+          });
+
+          if (!res.ok) {
+            if (res.status === 404 && fileId) {
+              gdriveConfig.fileId = null;
+              saveGDriveConfig();
+            }
+            throw new Error(`드라이브 업로드 실패 (${res.status})`);
+          }
+
+          const savedFile = await res.json();
+          gdriveConfig.fileId = savedFile.id || fileId;
+          gdriveConfig.lastSyncedAt = new Date().toISOString();
+          saveGDriveConfig();
+
+          if (!silent) {
+            setGDriveFeedback('success', '구글 드라이브에 최신 JSON 백업을 저장했습니다.');
+            showToast('구글 드라이브 백업 완료!');
+          }
+        } catch (err) {
+          if (!silent) {
+            setGDriveFeedback('error', err.message || '드라이브 백업 중 오류가 발생했습니다.');
+          }
+        } finally {
+          gdriveBusy = false;
+          updateGDriveUI();
+        }
+      }
+
+      async function downloadFromGoogleDrive() {
+        if (gdriveBusy) return;
+        gdriveBusy = true;
+        updateGDriveUI();
+        try {
+          const token = isGDriveTokenValid() ? gdriveAccessToken : await requestGDriveToken(true);
+          const existing = await findDriveBackupFile(token);
+          if (!existing) {
+            setGDriveFeedback('info', '구글 드라이브에 아직 백업 파일이 없습니다. 먼저 [지금 드라이브에 백업]을 눌러 주세요.');
+            return;
+          }
+
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(existing.id)}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) throw new Error(`드라이브 다운로드 실패 (${res.status})`);
+          const parsed = await res.json();
+
+          if (!Array.isArray(parsed.stacks) || !Array.isArray(parsed.notebooks) || !Array.isArray(parsed.notes)) {
+            throw new Error('드라이브 백업 파일 형식이 올바르지 않습니다.');
+          }
+
+          state.stacks = parsed.stacks;
+          state.notebooks = parsed.notebooks;
+          state.notes = parsed.notes;
+          state.view = { type: 'all', id: null };
+          state.selectedNoteId = state.notes.find((n) => !n.trashed)?.id || null;
+
+          gdriveConfig.fileId = existing.id;
+          gdriveConfig.lastSyncedAt = existing.modifiedTime || new Date().toISOString();
+          saveGDriveConfig();
+
+          try {
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({ stacks: state.stacks, notebooks: state.notebooks, notes: state.notes })
+            );
+          } catch (e) {
+            // Ignore storage errors
+          }
+
+          renderAll();
+          setGDriveFeedback('success', `구글 드라이브에서 노트 ${state.notes.length}개를 성공적으로 불러왔습니다.`);
+          showToast(`드라이브에서 노트 ${state.notes.length}개를 복원했습니다.`);
+        } catch (err) {
+          setGDriveFeedback('error', err.message || '드라이브에서 불러오는 중 오류가 발생했습니다.');
+        } finally {
+          gdriveBusy = false;
+          updateGDriveUI();
+        }
+      }
+
+      function maybeTriggerAutoDriveSync() {
+        if (!isGDriveTokenValid()) {
+          updateGDriveUI();
+          return;
+        }
+        if (gdriveConfig.syncMode === 'daily') {
+          if (isDailySyncDue()) {
+            uploadToGoogleDrive(true);
+          }
+        } else if (gdriveConfig.syncMode === 'onSave') {
+          if (gdriveSyncTimer) clearTimeout(gdriveSyncTimer);
+          gdriveSyncTimer = setTimeout(() => {
+            uploadToGoogleDrive(true);
+          }, 3000);
+        }
+      }
+
+      function openGDriveModal() {
+        document.getElementById('gdrive-client-id').value = gdriveConfig.clientId || '';
+        document.getElementById('gdrive-sync-mode').value = gdriveConfig.syncMode || 'daily';
+        setGDriveFeedback('', '');
+        updateGDriveUI();
+        const overlay = document.getElementById('gdrive-modal-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+
+      function closeGDriveModal() {
+        const overlay = document.getElementById('gdrive-modal-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+
+      function bindGDriveEvents() {
+        document.getElementById('btn-open-gdrive').addEventListener('click', openGDriveModal);
+        document.getElementById('btn-close-gdrive-modal').addEventListener('click', closeGDriveModal);
+        document.getElementById('gdrive-modal-overlay').addEventListener('click', (e) => {
+          if (e.target.id === 'gdrive-modal-overlay') closeGDriveModal();
+        });
+
+        document.getElementById('btn-save-gdrive-config').addEventListener('click', () => {
+          gdriveConfig.clientId = document.getElementById('gdrive-client-id').value.trim();
+          gdriveConfig.syncMode = document.getElementById('gdrive-sync-mode').value;
+          saveGDriveConfig();
+          updateGDriveUI();
+          setGDriveFeedback('success', '구글 드라이브 동기화 설정을 저장했습니다.');
+          showToast('동기화 설정이 저장되었습니다.');
+        });
+
+        document.getElementById('gdrive-sync-mode').addEventListener('change', (e) => {
+          gdriveConfig.syncMode = e.target.value;
+          saveGDriveConfig();
+          updateGDriveUI();
+        });
+
+        document.getElementById('btn-gdrive-connect').addEventListener('click', async () => {
+          gdriveConfig.clientId = document.getElementById('gdrive-client-id').value.trim();
+          saveGDriveConfig();
+          setGDriveFeedback('info', 'Google 계정 연결을 진행 중입니다...');
+          try {
+            await requestGDriveToken(true);
+            setGDriveFeedback('success', 'Google 계정이 연결되었습니다. 이제 백업 및 자동 동기화를 사용할 수 있습니다.');
+            showToast('구글 드라이브 계정이 연결되었습니다.');
+            if (gdriveConfig.syncMode === 'daily' && isDailySyncDue()) {
+              uploadToGoogleDrive(false);
+            }
+          } catch (err) {
+            setGDriveFeedback('error', err.message || '계정 연결에 실패했습니다.');
+          }
+        });
+
+        document.getElementById('btn-gdrive-disconnect').addEventListener('click', () => {
+          if (gdriveAccessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
+            try {
+              window.google.accounts.oauth2.revoke(gdriveAccessToken, () => {});
+            } catch (e) {
+              // Ignore revoke errors
+            }
+          }
+          gdriveAccessToken = null;
+          gdriveTokenExpiresAt = 0;
+          updateGDriveUI();
+          setGDriveFeedback('info', '구글 계정 연결을 해제했습니다.');
+          showToast('구글 드라이브 연결이 해제되었습니다.');
+        });
+
+        document.getElementById('btn-gdrive-upload').addEventListener('click', () => uploadToGoogleDrive(false));
+        document.getElementById('btn-gdrive-download').addEventListener('click', downloadFromGoogleDrive);
+      }
+
+      // Initialize app
+      loadState();
+      loadGDriveConfig();
+      state.selectedNoteId = state.notes.find((n) => !n.trashed)?.id || null;
+      bindEvents();
+      bindGDriveEvents();
+      renderAll();
+      updateGDriveUI();
+    })();
+  </script>
+</body>
+</html>
